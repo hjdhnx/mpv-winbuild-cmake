@@ -97,7 +97,7 @@ jobs:
       - name: Downloading source
         run: |
           cmake -DTARGET_ARCH=${{ env.arch }}-w64-mingw32 ${{ env.gcc_arch }} -DSINGLE_SOURCE_LOCATION=$PWD/src_packages -DRUSTUP_LOCATION=$PWD/clang_root/install_rustup -DENABLE_CCACHE=ON --fresh -G Ninja -B build_$BIT -S $PWD
-          ninja -C build_$BIT download || true
+          ninja -C build_$BIT download || ninja -C build_$BIT download || ninja -C build_$BIT download
 
       - name: Building toolchain
         run: |
@@ -150,6 +150,7 @@ jobs:
 
       - name: Cleaning rust toolchain directory
         if: always()
+        continue-on-error: true
         run: |
           ninja -C build_$BIT cargo-clean
 
