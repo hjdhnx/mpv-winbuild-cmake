@@ -107,6 +107,9 @@ ExternalProject_Add(ffmpeg
         --enable-libsoxr
         --enable-libspeex
         --enable-libmysofa
+        --enable-libplacebo
+        --enable-nvdec
+        --enable-amf
         --enable-libfribidi
         --enable-libfreetype
 
