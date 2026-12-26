@@ -32,6 +32,7 @@ ExternalProject_Add(ffmpeg
         dav1d
         openal-soft
     GIT_REPOSITORY https://github.com/FFmpeg/FFmpeg.git
+    GIT_TAG n9.0.3
     SOURCE_DIR ${SOURCE_LOCATION}
     GIT_CLONE_FLAGS "--sparse --filter=tree:0"
     GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !tests/ref/fate"
@@ -93,7 +94,6 @@ ExternalProject_Add(ffmpeg
         --enable-runtime-cpudetect
 
         --enable-openssl
-        --enable-libssh
 
         --enable-libdav1d
 

@@ -1,17 +1,5 @@
-# Make it fetch latest tarball release since I'm too lazy to manually change it
-set(PREFIX_DIR ${CMAKE_CURRENT_BINARY_DIR}/mpv-release-prefix)
-file(WRITE ${PREFIX_DIR}/get_latest_tag.sh
-"#!/bin/bash
-tag=$(curl -sI https://github.com/mpv-player/mpv/releases/latest | grep 'location: https://github.com/mpv-player/mpv/releases' | sed 's#.*/##g' | tr -d '\r')
-printf 'https://github.com/mpv-player/mpv/archive/%s.tar.gz' $tag")
-
-# Workaround since cmake dont allow you to change file permission easily
-file(COPY ${PREFIX_DIR}/get_latest_tag.sh
-     DESTINATION ${PREFIX_DIR}/src
-     FILE_PERMISSIONS OWNER_EXECUTE OWNER_READ)
-
-execute_process(COMMAND ${PREFIX_DIR}/src/get_latest_tag.sh
-                OUTPUT_VARIABLE LINK)
+# DsPlayer: pin mpv release tarball (was: fetch latest)
+set(LINK https://github.com/mpv-player/mpv/archive/v0.42.0.tar.gz)
 
 ExternalProject_Add(mpv-release
     DEPENDS
@@ -30,6 +18,7 @@ ExternalProject_Add(mpv-release
         shaderc
         libplacebo
         spirv-cross
+        curl
     URL ${LINK}
     SOURCE_DIR ${SOURCE_LOCATION}
     CONFIGURE_COMMAND ${EXEC} CONF=1 meson setup <BINARY_DIR> <SOURCE_DIR>
@@ -54,6 +43,7 @@ ExternalProject_Add(mpv-release
         -Dspirv-cross=enabled
         -Dvulkan=enabled
         -Dvapoursynth=disabled
+        -Dlibcurl=enabled
         ${mpv_gl}
         -Dc_args='-Wno-error=int-conversion'
     BUILD_COMMAND ${EXEC} LTO_JOB=1 ninja -C <BINARY_DIR>
