@@ -97,6 +97,19 @@ jobs:
       - name: Downloading source
         run: |
           cmake -DTARGET_ARCH=${{ env.arch }}-w64-mingw32 ${{ env.gcc_arch }} -DSINGLE_SOURCE_LOCATION=$PWD/src_packages -DRUSTUP_LOCATION=$PWD/clang_root/install_rustup -DENABLE_CCACHE=ON --fresh -G Ninja -B build_$BIT -S $PWD
+          for stamp in build_$BIT/packages/*-prefix/src/*-stamp/*-download; do
+            [ -e "$stamp" ] || continue
+            name=$(basename "$stamp" -download)
+            src="src_packages/$name"
+            if [ -e "$(dirname "$stamp")/$name-gitinfo.txt" ] && [ ! -e "$src/.git" ]; then
+              echo "Broken cached clone for $name (no .git), invalidating download stamp"
+              rm -rf "$src" "$stamp"
+            elif [ -d "$src" ] && [ -z "$(ls -A "$src" 2>/dev/null)" ]; then
+              echo "Empty cached source for $name, invalidating download stamp"
+              rm -rf "$src" "$stamp"
+            fi
+          done
+          rm -f .git/index.lock
           ninja -C build_$BIT download || ninja -C build_$BIT download || ninja -C build_$BIT download
 
       - name: Building toolchain
@@ -108,6 +121,7 @@ jobs:
         env:
           MPV_TARBALL: ${{ github.event.inputs.mpv_tarball }}
         run: |
+          rm -f .git/index.lock
           ninja -C build_$BIT -j1 update
           $MPV_TARBALL && ninja -C build_$BIT mpv-release || ninja -C build_$BIT mpv
           $MPV_TARBALL && echo "mpv_ver=$(cat build_$BIT/packages/mpv-release-prefix/VERSION)" >> $GITHUB_OUTPUT || echo "mpv_ver=UNKNOWN" >> $GITHUB_OUTPUT
