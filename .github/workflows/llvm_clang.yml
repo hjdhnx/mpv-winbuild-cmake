@@ -10,6 +10,11 @@ on:
         description: 'Run custom command before building'
         required: false
         type: string
+      github_release:
+        description: 'Upload to Github release'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build_llvm:
@@ -211,12 +216,11 @@ jobs:
     steps:
       - name: Run mpv_clang.yml
         run: |
-          curl -u shinchiro:$GH_TOKEN -X POST -H "Accept: application/vnd.github.v3+json" https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/actions/workflows/mpv_clang.yml/dispatches -d @- <<EOF
+          curl -u bggRGjQaUbCoE:$GH_TOKEN -X POST -H "Accept: application/vnd.github.v3+json" https://api.github.com/repos/bggRGjQaUbCoE/mpv-winbuild-cmake/actions/workflows/mpv_clang.yml/dispatches -d @- <<EOF
           {
             "ref": "master",
             "inputs": {
-              "sourceforge": "false",
-              "github_release": "false",
+              "github_release": ${{ github.event.inputs.github_release }},
               "mpv_tarball": "false"
             }
           }
