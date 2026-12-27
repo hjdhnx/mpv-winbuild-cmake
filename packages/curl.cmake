@@ -51,6 +51,14 @@ ExternalProject_Add(curl
         -DCURL_USE_PKGCONFIG=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_Perl=ON
         "-DCMAKE_C_FLAGS='-DNGHTTP3_STATICLIB -DNGHTTP2_STATICLIB -DNGTCP2_STATICLIB -lz -lbrotlienc -lbrotlidec -lbrotlicommon -lzstd -lcrypt32 -lsecur32'"
+        "-DCMAKE_C_STANDARD_LIBRARIES='-lzstd -lbrotlienc -lbrotlidec -lbrotlicommon -lz -lcrypt32 -lws2_32 -lbcrypt -lgdi32 -ladvapi32 -luser32 -lsecur32'"
+        # Same static-OpenSSL probe false-negative as ngtcp2: curl's
+        # check_function_exists(SSL_set1_ech_config_list) only links
+        # libssl/libcrypto (+zlib/ws2_32/bcrypt/crypt32), missing the
+        # brotli/zstd deps OpenSSL was built with, so configure aborts
+        # claiming ECH support is missing. Preset the fatal probes.
+        -DHAVE_SSL_SET1_ECH_CONFIG_LIST=1
+        -DHAVE_SSL_SET_QUIC_TLS_CBS=1
     BUILD_COMMAND ${EXEC} ninja -C <BINARY_DIR>
     INSTALL_COMMAND ${EXEC} ninja -C <BINARY_DIR> install
     LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
