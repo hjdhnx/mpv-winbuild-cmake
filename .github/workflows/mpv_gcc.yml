@@ -133,8 +133,12 @@ jobs:
 
       - name: Copying ffmpeg
         run: |
-          hash=$(git -C src_packages/ffmpeg rev-parse --short HEAD)
-          7z a -m0=lzma2 -mx=9 -ms=on release_$BIT/ffmpeg-${{ env.arch }}${{ env.x86_64_level }}-git-$hash.7z ./build_$BIT/install/mingw/bin/ffmpeg.exe
+          if [ -f ./build_$BIT/install/mingw/bin/ffmpeg.exe ]; then
+            hash=$(git -C src_packages/ffmpeg rev-parse --short HEAD)
+            7z a -m0=lzma2 -mx=9 -ms=on release_$BIT/ffmpeg-${{ env.arch }}${{ env.x86_64_level }}-git-$hash.7z ./build_$BIT/install/mingw/bin/ffmpeg.exe
+          else
+            echo "ffmpeg.exe not built (--disable-programs), skipping"
+        fi
 
       - name: Collecting logs
         if: always()
