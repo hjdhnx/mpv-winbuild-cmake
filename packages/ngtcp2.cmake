@@ -21,7 +21,15 @@ ExternalProject_Add(ngtcp2
         -DENABLE_SHARED_LIB=OFF
         -DBUILD_TESTING=OFF
         "-DCMAKE_C_FLAGS='-lz -lbrotlienc -lbrotlidec -lbrotlicommon -lzstd -lcrypt32'"
-        "-DCMAKE_C_STANDARD_LIBRARIES='-lzstd -lbrotlienc -lbrotlidec -lbrotlicommon -lz -lcrypt32'"
+        "-DCMAKE_C_STANDARD_LIBRARIES='-lzstd -lbrotlienc -lbrotlidec -lbrotlicommon -lz -lcrypt32 -lws2_32 -lbcrypt -lgdi32 -ladvapi32 -luser32'"
+        # Static OpenSSL is built with brotli/zstd/zlib, but ngtcp2's
+        # check_symbol_exists(SSL_set_quic_tls_cbs) only links
+        # libssl/libcrypto (+ws2_32/bcrypt/crypt32), so the probe
+        # false-negatives and configure aborts claiming no QUIC
+        # support even though ssl/quic objects are in libssl.a.
+        # Preset the probe results for the OpenSSL >= 3.5 backend.
+        -DHAVE_SSL_PROVIDE_QUIC_DATA=
+        -DHAVE_SSL_SET_QUIC_TLS_CBS=1
     BUILD_COMMAND ${EXEC} ninja -C <BINARY_DIR>
     INSTALL_COMMAND ${EXEC} ${CMAKE_COMMAND} --install <BINARY_DIR>
     LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
